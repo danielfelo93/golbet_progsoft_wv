@@ -18,5 +18,11 @@ public class MappingProfile : Profile
         CreateMap<Team, TeamDto>();
         CreateMap<TeamFormDto, Team>().ReverseMap();
         CreateMap<MatchFormDto, Match>().ReverseMap();
+
+        // Bet -> BetDto: teams are flattened by convention (two hops, loaded by ThenInclude).
+        // PotentialPayout is a calculation, not a route, so it needs ForMember.
+        CreateMap<Bet, BetDto>()
+            .ForMember(dto => dto.PotentialPayout,
+                options => options.MapFrom(bet => bet.Amount * bet.OddsAtPlacement));
     }
 }
